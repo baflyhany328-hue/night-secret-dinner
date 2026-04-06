@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>خميس العهد - الرحلة التفاعلية</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Tahoma', 'Amiri', 'Cairo', serif;
+            overflow-x: hidden;
+            background: #0d0704;
+        }
+
+        /* ========== شاشة التحميل ========== */
+        .loader-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #1a0f08, #0a0603);
+            z-index: 2000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            transition: opacity 1s ease;
+        }
+
+        .loader-cross {
+            font-size: 4rem;
+            animation: crossGlow 1s ease-in-out infinite alternate;
+        }
+
+        @keyframes crossGlow {
+            0% { text-shadow: 0 0 10px #d4a373; transform: scale(1); }
+            100% { text-shadow: 0 0 30px #f4e4ba; transform: scale(1.1); }
+        }
+
+        .loader-text {
+            margin-top: 20px;
+            color: #d4a373;
+            font-size: 1.2rem;
+            letter-spacing: 3px;
+        }
+
+        .loader-progress {
+            width: 200px;
+            height: 2px;
+            background: rgba(212, 163, 115, 0.3);
+            margin-top: 30px;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .loader-progress-bar {
+            width: 0%;
+            height: 100%;
+            background: #d4a373;
+            transition: width 0.3s ease;
+        }
+
+        /* ========== صفحة الترحيب ========== */
+        .welcome-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(ellipse at center, #2c1a0e 0%, #1a0f08 100%);
+            z-index: 1000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all 1s cubic-bezier(0.4, 0, 0.2, 1);
+            opacity: 1;
+        }
+
+        .welcome-screen.hide {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .welcome-content {
+            text-align: center;
+            padding: 40px;
+            animation: fadeInScale 1.5s ease;
+        }
+
+        @keyframes fadeInScale {
+            from { opacity: 0; transform: scale(0.8); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .welcome-icon {
+            font-size: 6rem;
+            animation: floatIcon 3s ease-in-out infinite;
+        }
+
+        @keyframes floatIcon {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .welcome-title {
+            font-size: 3.5rem;
+            background: linear-gradient(135deg, #f4e4ba, #d4a373);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin: 20px 0;
+        }
+
+        .welcome-subtitle {
+            color: #c9b18b;
+            font-size: 1.3rem;
+            margin-bottom: 40px;
+        }
+
+        .enter-btn {
+            background: linear-gradient(135deg, #d4a373, #b88352);
+            border: none;
+            padding: 15px 50px;
+            border-radius: 50px;
+            color: #1e1209;
+            font-size: 1.3rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: inherit;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+        }
+
+        .enter-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 30px rgba(212, 163, 115, 0.4);
+        }
+
+        /* ========== صفحة الدخول ========== */
+        .login-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #1e1209, #2d1c10);
+            z-index: 900;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.8s ease;
+            transform: translateX(100%);
+        }
+
+        .login-screen.show {
+            transform: translateX(0);
+        }
+
+        .login-screen.hide {
+            transform: translateX(-100%);
+        }
+
+        .login-card {
+            background: rgba(30, 18, 9, 0.95);
+            backdrop-filter: blur(20px);
+            padding: 50px;
+            border-radius: 50px;
+            text-align: center;
+            border: 1px solid rgba(212, 163, 115, 0.5);
+            width: 90%;
+            max-width: 450px;
+            animation: slideUp 0.6s ease;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .login-card h2 {
+            color: #f4e4ba;
+            font-size: 2rem;
+            margin-bottom: 30px;
+        }
+
+        .login-input {
+            width: 100%;
+            padding: 15px;
+            margin: 15px 0;
+            background: rgba(255,248,235,0.1);
+            border: 1px solid rgba(212,163,115,0.5);
+            border-radius: 30px;
+            color: #f7eed9;
+            font-size: 1rem;
+            font-family: inherit;
+            text-align: center;
+        }
+
+        .login-input:focus {
+            outline: none;
+            border-color: #d4a373;
+        }
+
+        .login-btn {
+            background: #d4a373;
+            border: none;
+            padding: 12px 40px;
+            border-radius: 30px;
+            color: #1e1209;
+            font-weight: bold;
+            font-size: 1.1rem;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s;
+        }
+
+        .login-btn:hover {
+            background: #e8c48a;
+            transform: scale(1.02);
+        }
+
+        .error-msg {
+            color: #e8a0a0;
+            font-size: 0.9rem;
+            margin-top: 15px;
+            display: none;
+        }
+
+        /* ========== قائمة الصفحات ========== */
+        .pages-nav {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.85);
+            backdrop-filter: blur(15px);
+            padding: 12px 25px;
+            border-radius: 60px;
+            display: flex;
+            gap: 15px;
+            z-index: 300;
+            border: 1px solid rgba(212,163,115,0.3);
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .page-btn {
+            background: transparent;
+            border: 1px solid #d4a373;
+            padding: 8px 20px;
+            border-radius: 40px;
+            color: #d4a373;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+            font-size: 0.9rem;
+        }
+
+        .page-btn.active {
+            background: #d4a373;
+            color: #1e1209;
+            font-weight: bold;
+        }
+
+        .page-btn:hover {
+            background: rgba(212,163,115,0.3);
+            transform: translateY(-2px);
+        }
+
+        /* ========== صفحات المحتوى ========== */
+        .page-content {
+            display: none;
+            min-height: 100vh;
+            padding-bottom: 100px;
+        }
+
+        .page-content.active-page {
+            display: block;
+            animation: pageFade 0.5s ease;
+        }
+
+        @keyframes pageFade {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .page-header {
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(15px);
+            padding: 25px;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid rgba(212,163,115,0.3);
+        }
+
+        .page-header h1 {
+            color: #f4e4ba;
+            font-size: 1.8rem;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        /* ========== بطاقات القصة ========== */
+        .event-card {
+            background: linear-gradient(135deg, rgba(30, 18, 9, 0.85), rgba(20, 10, 5, 0.95));
+            backdrop-filter: blur(10px);
+            border-radius: 50px;
+            margin-bottom: 40px;
+            padding: 35px;
+            border: 1px solid rgba(212, 163, 115, 0.3);
+            transition: all 0.4s ease;
+            cursor: pointer;
+        }
+
+        .event-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(212, 163, 115, 0.7);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        }
+
+        .event-icon {
+            font-size: 3rem;
+            display: inline-block;
+            margin-bottom: 15px;
+        }
+
+        .event-title {
+            font-size: 1.8rem;
+            color: #f4e4ba;
+            margin-bottom: 15px;
+        }
+
+        .event-text {
+            font-size: 1.05rem;
+            line-height: 1.8;
+            color: #e8d5b5;
+        }
+
+        .event-verse {
+            background: rgba(212,163,115,0.1);
+            padding: 15px;
+            border-radius: 30px;
+            margin-top: 20px;
+            border-right: 3px solid #d4a373;
+        }
+
+        /* ========== الاختبار ========== */
+        .quiz-card {
+            background: linear-gradient(135deg, rgba(30, 18, 9, 0.85), rgba(20, 10, 5, 0.95));
+            backdrop-filter: blur(10px);
+            border-radius: 40px;
+            padding: 30px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(212,163,115,0.3);
+        }
+
+        .quiz-question {
+            font-size: 1.3rem;
+            color: #f4e4ba;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .quiz-option {
+            background: rgba(212,163,115,0.1);
+            padding: 14px 20px;
+            margin: 12px 0;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 1px solid rgba(212,163,115,0.3);
+            font-size: 1rem;
+            color: #e8d5b5;
+        }
+
+        .quiz-option:hover {
+            background: rgba(212,163,115,0.25);
+            transform: translateX(-5px);
+        }
+
+        .quiz-option.correct {
+            background: rgba(76, 175, 80, 0.3);
+            border-color: #4caf50;
+        }
+
+        .quiz-option.wrong {
+            background: rgba(244, 67, 54, 0.3);
+            border-color: #f44336;
+        }
+
+        .quiz-feedback {
+            margin-top: 15px;
+            padding: 12px;
+            border-radius: 20px;
+            font-size: 1rem;
+            font-weight: bold;
+        }
+
+        .score-display {
+            text-align: center;
+            font-size: 1.5rem;
+            color: #f4e4ba;
+            margin: 20px 0;
+            padding: 20px;
+            background: rgba(212,163,115,0.1);
+            border-radius: 50px;
+        }
+
+        /* ========== التأملات والصلوات ========== */
+        .meditation-card {
+            background: linear-gradient(135deg, rgba(30, 18, 9, 0.85), rgba(20, 10, 5, 0.95));
+            backdrop-filter: blur(10px);
+            border-radius: 40px;
+            padding: 30px;
+            margin-bottom: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 1px solid rgba(212,163,115,0.3);
+        }
+
+        .meditation-card:hover {
+            transform: scale(1.01);
+            border-color: #d4a373;
+        }
+
+        .meditation-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+
+        .meditation-title {
+            font-size: 1.5rem;
+            color: #f4e4ba;
+            margin-bottom: 10px;
+        }
+
+        .meditation-subtitle {
+            color: #d4a373;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+        }
+
+        .meditation-text {
+            display: none;
+            margin-top: 20px;
+            padding: 20px;
+            background: rgba(0,0,0,0.4);
+            border-radius: 30px;
+            line-height: 1.9;
+            font-size: 1.05rem;
+            color: #e8d5b5;
+        }
+
+        .meditation-card.open .meditation-text {
+            display: block;
+            animation: slideDown 0.4s ease;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ========== قسم الترانيم ========== */
+        .hymns-section {
+            background: linear-gradient(135deg, rgba(30, 18, 9, 0.85), rgba(20, 10, 5, 0.95));
+            backdrop-filter: blur(10px);
+            border-radius: 50px;
+            padding: 35px;
+            margin-bottom: 40px;
+            border: 2px solid rgba(212,163,115,0.5);
+        }
+
+        .hymns-title {
+            text-align: center;
+            font-size: 2rem;
+            color: #f4e4ba;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .hymn-card {
+            background: rgba(0,0,0,0.3);
+            border-radius: 40px;
+            padding: 25px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(212,163,115,0.3);
+            transition: all 0.3s;
+        }
+
+        .hymn-card:hover {
+            border-color: #d4a373;
+            transform: translateY(-3px);
+        }
+
+        .hymn-name {
+            font-size: 1.4rem;
+            color: #f4e4ba;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .video-container {
+            position: relative;
+            width: 100%;
+            padding-bottom: 56.25%;
+            margin: 20px 0;
+            border-radius: 30px;
+            overflow: hidden;
+        }
+
+        .video-container iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border-radius: 30px;
+            border: none;
+        }
+
+        .hymn-lyrics {
+            color: #e8d5b5;
+            line-height: 1.8;
+            margin-top: 15px;
+            padding: 15px;
+            background: rgba(212,163,115,0.1);
+            border-radius: 25px;
+            font-style: italic;
+        }
+
+        /* ========== الخاتمة ========== */
+        .conclusion-card {
+            text-align: center;
+            padding: 50px;
+            background: linear-gradient(135deg, rgba(30, 18, 9, 0.85), rgba(20, 10, 5, 0.95));
+            border-radius: 60px;
+            border: 2px solid #d4a373;
+        }
+
+        .conclusion-card h2 {
+            color: #f4e4ba !important;
+            font-size: 1.8rem;
+            margin-bottom: 25px;
+        }
+
+        .conclusion-text {
+            color: #e8d5b5 !important;
+            font-size: 1.2rem;
+            line-height: 1.8;
+            margin-bottom: 25px;
+        }
+
+        .conclusion-list {
+            color: #e8d5b5 !important;
+            font-size: 1.1rem;
+            line-height: 2;
+            text-align: right;
+            margin: 20px 0;
+            list-style: none;
+        }
+
+        .conclusion-list li {
+            margin: 15px 0;
+            color: #e8d5b5;
+        }
+
+        .prayer-btn {
+            background: #d4a373;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #1e1209;
+            cursor: pointer;
+            margin-top: 30px;
+            transition: all 0.3s;
+        }
+
+        .prayer-btn:hover {
+            transform: scale(1.05);
+            background: #e8c48a;
+        }
+
+        .greeting-message {
+            text-align: center;
+            padding: 40px;
+            margin-top: 40px;
+            background: linear-gradient(135deg, #d4a37320, #b8835220);
+            border-radius: 50px;
+            border: 2px solid #d4a373;
+        }
+
+        .greeting-message h2 {
+            color: #f4e4ba;
+            font-size: 2rem;
+            margin-bottom: 20px;
+        }
+
+        .greeting-message p {
+            color: #e8d5b5;
+            font-size: 1.3rem;
+            line-height: 1.8;
+        }
+
+        .church-name {
+            color: #d4a373;
+            font-size: 1.2rem;
+            margin-top: 20px;
+            font-style: italic;
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px;
+            color: #c9b18b;
+            border-top: 1px solid rgba(212,163,115,0.2);
+        }
+
+        /* زر العودة للأعلى */
+        .scroll-top-btn {
+            position: fixed;
+            bottom: 100px;
+            right: 20px;
+            background: #d4a373;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 300;
+            border: none;
+            font-size: 1.5rem;
+            transition: all 0.3s;
+            opacity: 0.7;
+        }
+
+        .scroll-top-btn:hover {
+            opacity: 1;
+            transform: scale(1.1);
+        }
+
+        @media (max-width: 768px) {
+            .pages-nav { padding: 8px 15px; gap: 8px; }
+            .page-btn { padding: 5px 12px; font-size: 0.8rem; }
+            .event-title { font-size: 1.3rem; }
+            .greeting-message h2 { font-size: 1.5rem; }
+            .quiz-question { font-size: 1.1rem; }
+            .conclusion-text { font-size: 1rem; }
+            .hymns-title { font-size: 1.5rem; }
+            .hymn-name { font-size: 1.2rem; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- شاشة التحميل -->
+<div class="loader-screen" id="loaderScreen">
+    <div class="loader-cross">✝️</div>
+    <div class="loader-text">جاري التحميل...</div>
+    <div class="loader-progress">
+        <div class="loader-progress-bar" id="loaderBar"></div>
+    </div>
+</div>
+
+<!-- صفحة الترحيب -->
+<div class="welcome-screen" id="welcomeScreen">
+    <div class="welcome-content">
+        <div class="welcome-icon">🕊️</div>
+        <h1 class="welcome-title">خميس العهد</h1>
+        <p class="welcome-subtitle">رحلة في أعماق المحبة الإلهية<br>العشاء السري · غسل الأرجل · طريق الآلام</p>
+        <button class="enter-btn" id="enterBtn">✨ ابدأ الرحلة ✨</button>
+    </div>
+</div>
+
+<!-- صفحة الدخول -->
+<div class="login-screen" id="loginScreen">
+    <div class="login-card">
+        <h2>🙏 مرحباً بك</h2>
+        <p style="color: #c9b18b; margin-bottom: 20px;">لتكن رحلتك معنا... أدخل اسمك</p>
+        <input type="text" class="login-input" id="userName" placeholder="اكتب اسمك..." maxlength="30">
+        <button class="login-btn" id="startStoryBtn">📖 ابدأ الرحلة 📖</button>
+        <div class="error-msg" id="errorMsg">الرجاء إدخال اسمك</div>
+    </div>
+</div>
+
+<!-- الصفحات الرئيسية -->
+<div id="mainApp" style="display: none;">
+    <div class="pages-nav">
+        <button class="page-btn active" data-page="story">📖 القصة</button>
+        <button class="page-btn" data-page="quiz">❓ الاختبار</button>
+        <button class="page-btn" data-page="meditations">🙏 صلوات وتأملات</button>
+        <button class="page-btn" data-page="hymns">🎵 ترانيم</button>
+        <button class="page-btn" data-page="conclusion">✨ خاتمة</button>
+    </div>
+
+    <!-- صفحة القصة -->
+    <div id="storyPage" class="page-content active-page">
+        <div class="page-header">
+            <h1 id="storyGreeting">🍞 قصة خميس العهد 🍇</h1>
+        </div>
+        <div class="container" id="storyContainer"></div>
+        <footer>✝️ "أُوصِيكُمْ أَنْ تُحِبُّوا بَعْضُكُمْ بَعْضًا" ✝️</footer>
+    </div>
+
+    <!-- صفحة الاختبار -->
+    <div id="quizPage" class="page-content">
+        <div class="page-header">
+            <h1>❓ اختبر معلوماتك عن خميس العهد</h1>
+        </div>
+        <div class="container">
+            <div class="score-display" id="scoreDisplay">⭐ درجتك: 0 / 0</div>
+            <div id="quizContainer"></div>
+            <div style="text-align: center; margin-top: 20px;">
+                <button id="resetQuizBtn" style="background: #d4a373; border: none; padding: 10px 30px; border-radius: 30px; color: #1e1209; font-weight: bold; cursor: pointer;">🔄 إعادة الاختبار</button>
+            </div>
+        </div>
+        <footer>✝️ تعلم أكثر عن خميس العهد ✝️</footer>
+    </div>
+
+    <!-- صفحة الصلوات والتأملات -->
+    <div id="meditationsPage" class="page-content">
+        <div class="page-header">
+            <h1>🙏 صلوات وتأملات روحية</h1>
+        </div>
+        <div class="container" id="meditationsContainer"></div>
+        <footer>✝️ "تَأَمَّلْتُ فِي كُلِّ أَعْمَالِ يَدَيْكَ" ✝️</footer>
+    </div>
+
+    <!-- صفحة الترانيم -->
+    <div id="hymnsPage" class="page-content">
+        <div class="page-header">
+            <h1>🎵 ترانيم خميس العهد</h1>
+        </div>
+        <div class="container">
+            <div class="hymns-section">
+                <div class="hymns-title">
+                    <span>🎶</span> ترانيم تأملات العشاء السري <span>🎶</span>
+                </div>
+                
+                <!-- الترتيمة الأولى -->
+                <div class="hymn-card">
+                    <div class="hymn-name">
+                        <span>🎤</span> لا اليهود صلبوك - كورال مكسيموس و دوماديوس
+                    </div>
+                    <div class="video-container">
+                        <iframe src="https://www.youtube.com/embed/1QzhXL8zkeY" 
+                                title="ترنيمة لا يهود صلبوك لكورال مكسيموس و دوماديوس" 
+                                frameborder="0" 
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                                allowfullscreen>
+                        </iframe>
+                    </div>
+                    <div class="hymn-lyrics">
+                        🎵 كلمات الترتيلة: "لا اليهود صلبوك ولا الرومان صلبوك... بل أنا وأنا الذي صلبته بخطاياي... فارحموا يا بني آدم..." 🎵
+                    </div>
+                </div>
+
+                <!-- الترتيمة الثانية -->
+                <div class="hymn-card">
+                    <div class="hymn-name">
+                        <span>🎵</span> ليل العشاء السري - فريق صدى صوت
+                    </div>
+                    <div class="video-container">
+                        <iframe src="https://www.youtube.com/embed/5t02fPfr3bo" 
+                                title="ترنيمة ليل العشاء السري - فريق صدى صوت" 
+                                frameborder="0" 
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                                allowfullscreen>
+                        </iframe>
+                    </div>
+                    <div class="hymn-lyrics">
+                        🎵 "ليل العشاء السري، ليل الأسرار الإلهية، ليل المحبة الفائقة، ليل غسل الأرجل والتواضع..." 🎵
+                    </div>
+                </div>
+
+                <div style="text-align: center; padding: 20px; color: #d4a373; font-size: 0.9rem;">
+                    🕊️ استمع إلى هذه الترانيم الروحية وتأمل في آلام المسيح ومحبته الفائقة 🕊️
+                </div>
+            </div>
+        </div>
+        <footer>✝️ "بِجُرْحِهِ شُفِينَا" ✝️</footer>
+    </div>
+
+    <!-- صفحة الخاتمة -->
+    <div id="conclusionPage" class="page-content">
+        <div class="page-header">
+            <h1>✨ ختام الرحلة ✨</h1>
+        </div>
+        <div class="container">
+            <div class="conclusion-card" id="conclusionCard"></div>
+            <div class="greeting-message" id="greetingMessage"></div>
+        </div>
+        <footer>✝️ كل عام وأنتم في نعمة المسيح ✝️</footer>
+    </div>
+</div>
+
+<!-- زر العودة للأعلى -->
+<button class="scroll-top-btn" id="scrollTopBtn" title="الذهاب للأعلى">⬆️</button>
+
+<script>
+    // بيانات القصة
+    const events = [
+        { icon: "🏛️", title: "الاستعداد للفصح", text: "في اليوم الذي سبق آلامه، أرسل المسيح تلميذيه بطرس ويوحنا إلى أورشليم ليُعدّا الفصح. قال لهما: «اذهبا إلى المدينة، وسيستقبلكما رجل يحمل جرة ماء، اتبعاه، وحيثما يدخل فقولا لرب البيت: أين العلية حيث آكل الفصح مع تلاميذي؟» فوجدا كما قال لهما، وأعدًّا الفصح في العلية الكبيرة.", verse: "فَانْطَلَقَا وَجَدَا كَمَا قَالَ لَهُمَا (لوقا 22: 13)" },
+        { icon: "🪣", title: "غسل الأرجل", text: "قام يسوع عن العشاء وخلع ثيابه وأخذ منشفة واتزر بها. ثم صب ماء في مغسل، وبدأ يغسل أرجل التلاميذ ويمسحها بالمنشفة. قال بطرس: «لن تغسل رجليَّ أبدًا». أجاب يسوع: «إن كنت لا أغسلك فليس لك معي نصيب». بهذا أعطانا المسيح مثالاً في التواضع.", verse: "إِنِّي أَعْطَيْتُكُمْ مِثَالاً (يوحنا 13: 15)" },
+        { icon: "🍞", title: "العشاء الرباني", text: "أخذ يسوع الخبز وبارك وكسر وأعطى تلاميذه قائلاً: «خذوا كلوا، هذا هو جسدي المكسور لأجلكم». ثم أخذ الكأس وقال: «اشربوا منها كلكم، لأن هذا هو دمي الذي للعهد الجديد الذي يسفك من أجل كثيرات لمغفرة الخطايا».", verse: "هَذَا هُوَ جَسَدِي الَّذِي يُبْذَلُ عَنْكُمْ (لوقا 22: 19)" },
+        { icon: "💔", title: "خيانة يهوذا", text: "دخل الشيطان إلى قلب يهوذا الإسخريوطي أحد الاثني عشر. ذهب إلى رؤساء الكهنة وقال: «ماذا تريدون أن تعطوني وأنا أسلمه؟» فجعلوا له ثلاثين من الفضة. ومنذ ذلك الحين كان يطلب فرصة ليسلمه.", verse: "الَّذِي يَغْمِسُ يَدَهُ مَعِي هُوَ يُسَلِّمُنِي (متى 26: 23)" },
+        { icon: "❤️", title: "وصية المحبة", text: "قال يسوع لتلاميذه: «وصية جديدة أعطيكم: أن تحبوا بعضكم بعضاً. كما أحببتكم أنتم أيضاً تحبوا بعضكم بعضاً. بهذا يعرف الجميع أنكم تلاميذي: إن كان لكم حب بعضكم لبعض».", verse: "بِهَذَا يَعْرِفُ الْجَمِيعُ أَنَّكُمْ تَلاَمِيذِي (يوحنا 13: 35)" },
+        { icon: "🌿", title: "بستان جثسيماني", text: "خرج يسوع مع تلاميذه إلى بستان جثسيماني. وقال لهم: «اجلسوا هنا حتى أمضي وأصلي». ثم تقدم قليلاً وخر على وجهه وصلى: «يا أبتاه، إن أمكن فلتعبر عني هذه الكأس، ولكن ليس كما أريد أنا بل كما تريد أنت». وكان عرقه كقطرات دم نازلة على الأرض.", verse: "لَيْسَ كَمَا أُرِيدُ أَنَا بَلْ كَمَا تُرِيدُ أَنْتَ (متى 26: 39)" }
+    ];
+
+    // أسئلة الاختبار
+    const quizQuestions = [
+        { 
+            question: "📖 السؤال الأول: ماذا أسس السيد المسيح في خميس العهد؟", 
+            options: ["سر المعمودية", "سر التناول (العشاء الرباني)", "سر الزواج", "سر الكهنوت"], 
+            correct: 1,
+            explanation: "في خميس العهد، أخذ المسيح خبزاً وكأساً وأسس سر التناول المقدس (الإفخارستيا)"
+        },
+        { 
+            question: "🪣 السؤال الثاني: ماذا غسل المسيح لتلاميذه في خميس العهد؟", 
+            options: ["غسل وجوههم", "غسل أيديهم", "غسل أرجلهم", "غسل رؤوسهم"], 
+            correct: 2,
+            explanation: "قام المسيح وغسل أرجل التلاميذ ليعطيهم مثالاً في التواضع"
+        },
+        { 
+            question: "💰 السؤال الثالث: بكم قطعة فضة خان يهوذا الإسخريوطي السيد المسيح؟", 
+            options: ["عشرين قطعة", "ثلاثين قطعة", "أربعين قطعة", "خمسين قطعة"], 
+            correct: 1,
+            explanation: "خان يهوذا المسيح بثلاثين قطعة من الفضة، كما هو مذكور في الإنجيل"
+        },
+        { 
+            question: "🌿 السؤال الرابع: ماذا قال السيد المسيح في بستان جثسيماني أثناء صلاته؟", 
+            options: ["لتكن مشيئتك", "أنا عطشان", "إلهي إلهي لماذا تركتني", "اليوم تكون معي في الفردوس"], 
+            correct: 0,
+            explanation: "قال المسيح: «يا أبتاه، ليس كما أريد أنا بل كما تريد أنت»"
+        },
+        { 
+            question: "🏠 السؤال الخامس: أين أقام السيد المسيح العشاء السري مع تلاميذه؟", 
+            options: ["في الهيكل", "على جبل الزيتون", "في العلية", "في بيت لحم"], 
+            correct: 2,
+            explanation: "أقام المسيح العشاء السري في العلية بأورشليم"
+        },
+        { 
+            question: "❤️ السؤال السادس: ماذا أوصانا المسيح في خميس العهد؟", 
+            options: ["أن نصوم", "أن نحب بعضنا بعضاً", "أن نذهب إلى الهيكل", "أن نعطي الفضة"], 
+            correct: 1,
+            explanation: "قال المسيح: «وصية جديدة أعطيكم: أن تحبوا بعضكم بعضاً»"
+        }
+    ];
+
+    // بيانات الصلوات والتأملات
+    const meditations = [
+        { 
+            icon: "🙏", 
+            title: "صلاة التواضع", 
+            subtitle: "تأمل في غسل الأرجل",
+            text: "أيها المسيح المتواضع، الذي انحنيت تغسل أرجل تلاميذك، امنحني روح التواضع الحقيقي. علمني أن أخدم إخوتي دون كبرياء أو انتظار للمكافأة. اجعلني أرى احتياجات الآخرين وأسرع لمساعدتهم. طهّر قلبي من كل تعالٍ، واجعلني خادماً أميناً كما كنت أنت. آمين."
+        },
+        { 
+            icon: "🍞", 
+            title: "صلاة التناول", 
+            subtitle: "تأمل في العشاء الرباني",
+            text: "يا يسوع، خبز الحياة الحقيقي، أشكرك لأنك بذلت جسدك عني وسفكت دمك الطاهر لمغفرة خطاياي. عندما أتناول من جسدك ودمك، اجعلني أتحد بك وأحيا فيك. اجعل مني إنساناً جديداً، وأعطني القوة لأكون خبزاً مكسوراً لأجل الآخرين. آمين."
+        },
+        { 
+            icon: "❤️", 
+            title: "صلاة المحبة", 
+            subtitle: "تأمل في وصية المحبة",
+            text: "يا معلم المحبة، أشكرك لأنك أحببتنا أولاً وأحببتنا حتى المنتهى. امنحني قلباً يحب كما أحببت، قلباً يغفر كما غفرت، وروحاً يبذل ذاته من أجل الآخرين. ساعدني أن أحب قريبي كما أحب نفسي، وأحب أعدائي أيضاً. اجعل حبك ينمو في قلبي كل يوم. آمين."
+        },
+        { 
+            icon: "🌿", 
+            title: "صلاة الجثسيماني", 
+            subtitle: "تأمل في صلاة الآلام",
+            text: "يا سيدي يسوع، في بستان جثسيماني علمتني أن أسلم مشيئتي للآب. أعطني القوة لأصلي في ضعفي، وأثق في تدبيرك حتى عندما لا أفهم. ساعدني أن أقول بقلب صادق: «لتكن مشيئتك لا مشيئتي». اجعل آلامي التي أمر بها تصبح مصدر نعمة لي وللآخرين. آمين."
+        },
+        { 
+            icon: "💧", 
+            title: "صلاة التوبة", 
+            subtitle: "تأمل في توبة بطرس",
+            text: "يا رب، مثل بطرس، كم مرة أنكرتك بكلماتي وأفعالي وسكوتي؟ ارحمني كما رحمت بطرس. امنحني دموع التوبة النقية، وأعدني إلى محبتك. اجعل إنكاري يقودني إلى تواضع أعمق وخدمة أصدق. طهّرني واغسلني من خطاياي، واجعلني أبدأ حياة جديدة معك. آمين."
+        },
+        { 
+            icon: "🕊️", 
+            title: "صلاة السلام الداخلي", 
+            subtitle: "تأمل في سلام المسيح",
+            text: "أيها المسيح الملك، مانح السلام الحقيقي، امنحني سلامك الذي يفوق كل عقل. في وسط ضغوط الحياة ومتاعبها، اجعل قلبي مطمئناً في حبك. علمني أن أحمل صليبي بفرح، وأثق في عنايتك. املأ قلبي بفرح الخلاص، واجعلني سبب سلام لمن حولي. آمين."
+        }
+    ];
+
+    let userName = "";
+    let userScore = 0;
+    let quizAnswers = [];
+
+    // عناصر DOM
+    const loaderBar = document.getElementById('loaderBar');
+    const loaderScreen = document.getElementById('loaderScreen');
+    const welcomeScreen = document.getElementById('welcomeScreen');
+    const loginScreen = document.getElementById('loginScreen');
+    const mainApp = document.getElementById('mainApp');
+    const enterBtn = document.getElementById('enterBtn');
+    const startStoryBtn = document.getElementById('startStoryBtn');
+    const userNameInput = document.getElementById('userName');
+    const errorMsg = document.getElementById('errorMsg');
+    const storyGreeting = document.getElementById('storyGreeting');
+    const scrollTopBtn = document.getElementById('scrollTopBtn');
+
+    let progress = 0;
+    const loaderInterval = setInterval(() => {
+        progress += 10;
+        loaderBar.style.width = progress + '%';
+        if (progress >= 100) {
+            clearInterval(loaderInterval);
+            setTimeout(() => {
+                loaderScreen.style.opacity = '0';
+                setTimeout(() => {
+                    loaderScreen.style.display = 'none';
+                    welcomeScreen.style.display = 'flex';
+                }, 1000);
+            }, 500);
+        }
+    }, 200);
+
+    enterBtn.addEventListener('click', () => {
+        welcomeScreen.classList.add('hide');
+        setTimeout(() => {
+            welcomeScreen.style.display = 'none';
+            loginScreen.classList.add('show');
+        }, 1000);
+    });
+
+    startStoryBtn.addEventListener('click', () => {
+        const name = userNameInput.value.trim();
+        if (name === "") {
+            errorMsg.style.display = 'block';
+            return;
+        }
+        userName = name;
+        errorMsg.style.display = 'none';
+        
+        loginScreen.classList.add('hide');
+        setTimeout(() => {
+            loginScreen.style.display = 'none';
+            mainApp.style.display = 'block';
+            loadStory();
+            loadQuiz();
+            loadMeditations();
+            loadConclusion();
+        }, 800);
+    });
+
+    function loadStory() {
+        storyGreeting.innerHTML = `🍞 مرحباً ${userName} في قصة خميس العهد 🍇`;
+        const container = document.getElementById('storyContainer');
+        container.innerHTML = '';
+        
+        events.forEach((event) => {
+            const card = document.createElement('div');
+            card.className = 'event-card';
+            card.innerHTML = `
+                <div class="event-icon">${event.icon}</div>
+                <h2 class="event-title">${event.title}</h2>
+                <div class="event-text">${event.text}</div>
+                <div class="event-verse">📖 ${event.verse}</div>
+            `;
+            card.onclick = () => {
+                alert(`🙏 تأمل: ${userName}، ${event.title} يدعونا لنعيش المحبة والتواضع كما علمنا المسيح.`);
+            };
+            container.appendChild(card);
+        });
+    }
+
+    function loadQuiz() {
+        const container = document.getElementById('quizContainer');
+        container.innerHTML = '';
+        userScore = 0;
+        quizAnswers = new Array(quizQuestions.length).fill(null);
+        
+        quizQuestions.forEach((q, idx) => {
+            const card = document.createElement('div');
+            card.className = 'quiz-card';
+            card.innerHTML = `
+                <div class="quiz-question">${q.question}</div>
+                <div id="quizOptions-${idx}"></div>
+                <div class="quiz-feedback" id="quizFeedback-${idx}"></div>
+            `;
+            container.appendChild(card);
+            
+            const optionsDiv = document.getElementById(`quizOptions-${idx}`);
+            q.options.forEach((opt, optIdx) => {
+                const optDiv = document.createElement('div');
+                optDiv.className = 'quiz-option';
+                optDiv.innerHTML = `${String.fromCharCode(65+optIdx)}. ${opt}`;
+                optDiv.onclick = () => checkAnswer(idx, optIdx, q.correct, q.explanation);
+                optionsDiv.appendChild(optDiv);
+            });
+        });
+        
+        updateScoreDisplay();
+        
+        document.getElementById('resetQuizBtn').onclick = () => {
+            quizAnswers = new Array(quizQuestions.length).fill(null);
+            userScore = 0;
+            updateScoreDisplay();
+            document.querySelectorAll('.quiz-card').forEach((card, idx) => {
+                const options = document.querySelectorAll(`#quizOptions-${idx} .quiz-option`);
+                options.forEach(opt => {
+                    opt.classList.remove('correct', 'wrong');
+                });
+                const feedback = document.getElementById(`quizFeedback-${idx}`);
+                feedback.innerHTML = '';
+                feedback.style.color = '';
+            });
+        };
+    }
+
+    function checkAnswer(qIdx, selected, correct, explanation) {
+        if (quizAnswers[qIdx] !== null) return;
+        
+        quizAnswers[qIdx] = selected;
+        const options = document.querySelectorAll(`#quizOptions-${qIdx} .quiz-option`);
+        const feedback = document.getElementById(`quizFeedback-${qIdx}`);
+        
+        if (selected === correct) {
+            userScore++;
+            options[selected].classList.add('correct');
+            feedback.innerHTML = `✅ إجابة صحيحة! ${explanation}`;
+            feedback.style.color = '#a5d6a5';
+        } else {
+            options[selected].classList.add('wrong');
+            options[correct].classList.add('correct');
+            feedback.innerHTML = `❌ إجابة خاطئة. الإجابة الصحيحة: ${String.fromCharCode(65+correct)}. ${explanation}`;
+            feedback.style.color = '#ffabab';
+        }
+        
+        updateScoreDisplay();
+    }
+
+    function updateScoreDisplay() {
+        const answered = quizAnswers.filter(a => a !== null).length;
+        const total = quizQuestions.length;
+        document.getElementById('scoreDisplay').innerHTML = `⭐ درجتك: ${userScore} / ${answered} (تم إجابة ${answered} من ${total}) ⭐`;
+        if (answered === total) {
+            document.getElementById('scoreDisplay').innerHTML += `<br>🎉 تهانينا ${userName}! لقد أكملت الاختبار بنجاح 🎉`;
+        }
+    }
+
+    function loadMeditations() {
+        const container = document.getElementById('meditationsContainer');
+        container.innerHTML = '';
+        
+        meditations.forEach((med) => {
+            const card = document.createElement('div');
+            card.className = 'meditation-card';
+            card.innerHTML = `
+                <div class="meditation-icon">${med.icon}</div>
+                <div class="meditation-title">${med.title}</div>
+                <div class="meditation-subtitle">${med.subtitle}</div>
+                <div class="meditation-text">${med.text}</div>
+            `;
+            card.onclick = () => {
+                card.classList.toggle('open');
+            };
+            container.appendChild(card);
+        });
+    }
+
+    function loadConclusion() {
+        const container = document.getElementById('conclusionCard');
+        container.innerHTML = `
+            <h2>🎊 ${userName}، لقد أكملت الرحلة 🎊</h2>
+            <div class="conclusion-text">
+                ✝️ خميس العهد هو تذكار لمحبة المسيح الفائقة التي جعلته:
+            </div>
+            <ul class="conclusion-list">
+                <li>• يغسل أرجل تلاميذه ليعطينا مثالاً في التواضع</li>
+                <li>• يبذل جسده ودمه فدية عنا على الصليب</li>
+                <li>• يوصينا أن نحب بعضنا بعضاً كما أحبنا</li>
+            </ul>
+            <div class="conclusion-text">
+                🌟 لنتذكر دائماً وصيته: "أحبوا بعضكم بعضاً" ونعيش هذه المحبة في حياتنا اليومية 🌟
+            </div>
+            <button class="prayer-btn" id="finalPrayerBtn">🙏 الصلاة الختامية 🙏</button>
+        `;
+        
+        const greetingDiv = document.getElementById('greetingMessage');
+        greetingDiv.innerHTML = `
+            <h2>🎉 كل سنة وأنتم طيبين 🎉</h2>
+            <p>بافلي هاني<br>من كنيسة الأنبا أثناسيوس الرسولي بالسيوف</p>
+            <div class="church-name">✝️ كل عام وأنتم في نعمة المسيح ✝️</div>
+        `;
+        
+        document.getElementById('finalPrayerBtn')?.addEventListener('click', () => {
+            alert(`🕊️ ${userName}، الصلاة الختامية: أيها المسيح الملك، أشكرك على رحلة الإيمان هذه. املأ قلبي محبة وسلاماً، واجعلني شاهداً حياً لمحبتك. ساعدني أن أعيش وصيتك: أن أحب الله من كل قلبي وأحب قريبي كنفسي. آمين. 🕊️`);
+        });
+    }
+
+    // دالة للتمرير إلى أعلى الصفحة
+    function scrollToTop() {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // زر العودة للأعلى
+    scrollTopBtn.addEventListener('click', scrollToTop);
+
+    // التنقل بين الصفحات مع التمرير للأعلى
+    document.querySelectorAll('.page-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const page = btn.getAttribute('data-page');
+            document.querySelectorAll('.page-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            
+            document.querySelectorAll('.page-content').forEach(p => p.classList.remove('active-page'));
+            
+            if (page === 'story') document.getElementById('storyPage').classList.add('active-page');
+            else if (page === 'quiz') document.getElementById('quizPage').classList.add('active-page');
+            else if (page === 'meditations') document.getElementById('meditationsPage').classList.add('active-page');
+            else if (page === 'hymns') document.getElementById('hymnsPage').classList.add('active-page');
+            else if (page === 'conclusion') document.getElementById('conclusionPage').classList.add('active-page');
+            
+            scrollToTop();
+        });
+    });
+
+    userNameInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') startStoryBtn.click();
+    });
+</script>
+</body>
+</html>
